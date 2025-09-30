@@ -1,0 +1,84 @@
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+import time
+from webdriver_manager.chrome import ChromeDriverManager
+
+# 1️⃣ Setup Chrome to use your logged-in profile
+chrome_options = Options()
+chrome_options.add_argument(r"--user-data-dir=C:\Juniors\YOUR_USERNAME\AppData\Local\Google\Chrome\User Data")
+chrome_options.add_argument("phoenix")  # Replace if using another profile
+chrome_options.add_experimental_option("detach", True)  # Keep browser open
+
+driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=chrome_options)
+
+# 2️⃣ Open your Google Form
+form_url = "https://docs.google.com/forms/d/e/1FAIpQLSeqxX2DcEatMwyA-hjAKG-Sb_qbKbN5k3sfjwj2fWShPtIS3w/viewform"  # Replace with your form link
+driver.get(form_url)
+
+# 3️⃣ Loop to repeatedly submit the form
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+import time
+
+form_url = "https://docs.google.com/forms/d/e/1FAIpQLSeqxX2DcEatMwyA-hjAKG-Sb_qbKbN5k3sfjwj2fWShPtIS3w/viewform"
+driver = webdriver.Chrome()  # or your driver setup
+driver.get(form_url)
+
+wait = WebDriverWait(driver, 10)
+
+while True:
+    try:
+        # Find all multiple-choice questions
+        try:
+            questions = wait.until(
+                EC.presence_of_all_elements_located((By.XPATH, '//div[@role="radiogroup"]'))
+            )
+        except:
+            print("No multiple-choice questions found. Reloading form...")
+            driver.get(form_url)
+            time.sleep(0.01)
+            continue
+
+        # Loop through each question
+        for q_index, question in enumerate(questions):
+            try:
+                # Find all options for this question
+                options = question.find_elements(By.XPATH, './/div[@role="radio"]')
+
+                if len(options) >= 6:
+                    options[5].click()  # Select the 6th option
+                    print(f"Question {q_index+1}: 6th option selected!")
+                else:
+                    print(f"Question {q_index+1}: Less than 6 options, skipped.")
+            except Exception as e:
+                print(f"Error selecting options for question {q_index+1}: {e}")
+                continue
+
+        # Click the Submit button
+        try:
+            submit_button = wait.until(
+                EC.element_to_be_clickable((By.XPATH, "//span[text()='Submit']"))
+            )
+            submit_button.click()
+            print("Form submitted!")
+        except Exception as e:
+            print(f"Submit button not found or clickable: {e}")
+
+        # Wait before repeating
+        time.sleep(0.01)
+
+        # Reload the form to submit again
+        driver.get(form_url)
+        time.sleep(0.01)
+
+    except Exception as main_e:
+        print(f"Unexpected error in loop: {main_e}")
+        print("Reloading form and continuing...")
+        driver.get(form_url)
+        time.sleep(1)
